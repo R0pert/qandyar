@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb" dir="ltr">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_dashboard') }}">داشبورد</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patients') }}">بیماران</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}">{{ patient.name }}</a></li>
+                <li class="breadcrumb-item active">تصاویر داروها</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-capsules"></i> تصاویر داروها - {{ patient.name }}</h2>
+            <a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به بیمار
+            </a>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row text-end">
+                    <div class="col-md-4">
+                        <p><strong>بیمار:</strong> {{ patient.name }}</p>
+                        <p><strong>کد ملی:</strong> {{ patient.national_code }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>تلفن:</strong> {{ patient.phone }}</p>
+                        <p><strong>تاریخ ثبت‌نام:</strong> {{ patient.created_at.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>کل تصاویر:</strong> {{ oral_images|length + insulin_images_with_schedule|length }}</p>
+                        <p><strong>آخرین آپلود:</strong> 
+                            {% if last_upload %}
+                                {{ last_upload.strftime('%Y-%m-%d') }}
+                            {% else %}
+                                بدون تصویر
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Images Summary -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <h3>{{ oral_images|length }}</h3>
+                        <p class="mb-0">تصاویر داروهای خوراکی</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ insulin_images_with_schedule|length }}</h3>
+                        <p class="mb-0">تصاویر انسولین</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Oral Medication Images -->
+        {% if oral_images %}
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0 text-center"><i class="fas fa-pills"></i> تصاویر داروهای خوراکی ({{ oral_images|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for image in oral_images %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card image-card">
+                            <div class="card-img-top">
+                                <img src="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                     class="img-fluid" 
+                                     alt="{{ image.filename }}"
+                                     style="height: 200px; object-fit: cover; width: 100%;">
+                            </div>
+                            <div class="card-body text-end">
+                                <h6 class="card-title text-truncate">{{ image.filename }}</h6>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <strong>فراوانی مصرف:</strong> {{ image.frequency or 'مشخص نشده' }}<br>
+                                        <strong>تاریخ آپلود:</strong> {{ image.uploaded_at.strftime('%Y-%m-%d %H:%M') }}<br>
+                                        <strong>حجم:</strong> {{ (image.size / 1024)|round(2) }} کیلوبایت
+                                    </small>
+                                </p>
+                                <div class="btn-group w-100" dir="ltr">
+                                    <a href="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-expand"></i> مشاهده
+                                    </a>
+                                    <a href="{{ url_for('download_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-download"></i> دانلود
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Insulin Images -->
+        {% if insulin_images_with_schedule %}
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0 text-center"><i class="fas fa-syringe"></i> تصاویر انسولین ({{ insulin_images_with_schedule|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for item in insulin_images_with_schedule %}
+                    {% set image = item.image %}
+                    {% set schedule = item.schedule %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card image-card">
+                            <div class="card-img-top">
+                                <img src="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                     class="img-fluid" 
+                                     alt="{{ image.filename }}"
+                                     style="height: 200px; object-fit: cover; width: 100%;">
+                            </div>
+                            <div class="card-body text-end">
+                                <h6 class="card-title text-truncate">{{ image.filename }}</h6>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        {% if schedule %}
+                                            <strong>تعداد دوزها:</strong> {{ schedule|length }}<br>
+                                        {% endif %}
+                                        <strong>تاریخ آپلود:</strong> {{ image.uploaded_at.strftime('%Y-%m-%d %H:%M') }}<br>
+                                        <strong>حجم:</strong> {{ (image.size / 1024)|round(2) }} کیلوبایت
+                                    </small>
+                                </p>
+                                
+                                {% if schedule %}
+                                <div class="mt-2">
+                                    <small><strong>برنامه دوز مصرفی:</strong></small>
+                                    <ul class="list-unstyled mb-2 text-end" style="padding-right: 1.5rem;">
+                                        {% for dose in schedule %}
+                                        <li><small>{{ dose.frequency }}: {{ dose.dosage }}</small></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="btn-group w-100" dir="ltr">
+                                    <a href="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-expand"></i> مشاهده
+                                    </a>
+                                    <a href="{{ url_for('download_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-download"></i> دانلود
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- No Images Message -->
+        {% if not oral_images and not insulin_images_with_schedule %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-capsules fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">تصویر دارویی وجود ندارد</h4>
+                <p class="text-muted">این بیمار هنوز هیچ تصویر دارویی آپلود نکرده است.</p>
+                <div class="alert alert-info mt-3 text-end">
+                    <h6><i class="fas fa-info-circle"></i> اطلاعات تصاویر دارو</h6>
+                    <p class="mb-2">بیماران می‌توانند دو نوع تصویر دارو آپلود کنند:</p>
+                    <ul class="text-end" style="padding-right: 1.5rem;">
+                        <li><strong>داروهای خوراکی:</strong> تصاویر قرص‌ها، کپسول‌ها یا بسته‌بندی داروهای خوراکی با اطلاعات فراوانی مصرف</li>
+                        <li><strong>انسولین:</strong> تصاویر قلم‌های انسولین، ویال‌ها یا سرنگ‌ها با برنامه‌های دوز مصرفی دقیق</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-bolt"></i> عملیات سریع</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-user-injured"></i> جزئیات بیمار
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('doctor_patient_medications', patient_id=patient.id) }}" class="btn btn-outline-success w-100 mb-2">
+                            <i class="fas fa-pills"></i> مشاهده داروها
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('doctor_view_patient_documents', patient_id=patient.id) }}" class="btn btn-outline-info w-100 mb-2">
+                            <i class="fas fa-file-medical"></i> اسناد پزشکی
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.image-card {
+    transition: transform 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+}
+
+.image-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card {
+    border: 1px solid #dee2e6;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-history"></i> سوابق پزشکی</h2>
+            <a href="{{ url_for('medical_history') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> افزودن ورودی جدید
+            </a>
+        </div>
+
+        {% if medical_history_list %}
+            {% for history in medical_history_list %}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">سوابق پزشکی - نسخه {{ history.version }}</h5>
+                    <span class="text-muted">{{ history.submission_date.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                <div class="card-body text-end">
+                    <div class="row">
+                        <!-- Personal Information -->
+                        <div class="col-md-4">
+                            <h6>اطلاعات شخصی</h6>
+                            <p><strong>سن:</strong> {{ history.age }}</p>
+                            <p><strong>قد:</strong> {{ history.height }} سانتی‌متر</p>
+                            <p><strong>وزن:</strong> {{ history.weight }} کیلوگرم</p>
+                        </div>
+                        
+                        <!-- Visit Reason -->
+                        <div class="col-md-4">
+                            <h6>علت مراجعه</h6>
+                            <p>{{ history.visit_reason or 'مشخص نشده' }}</p>
+                        </div>
+                        
+                        <!-- Diabetes Info -->
+                        <div class="col-md-4">
+                            <h6>اطلاعات دیابت</h6>
+                            <p><strong>مدت زمان:</strong> {{ history.diabetes_duration or 'مشخص نشده' }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Medical Conditions -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h6>وضعیت‌های پزشکی</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="text-end">
+                                            <i class="fas fa-{% if history.high_blood_pressure %}check text-success{% else %}times text-danger{% endif %}"></i>
+                                            فشار خون بالا
+                                        </li>
+                                        <li class="text-end">
+                                            <i class="fas fa-{% if history.heart_disease %}check text-success{% else %}times text-danger{% endif %}"></i>
+                                            بیماری قلبی
+                                        </li>
+                                        <li class="text-end">
+                                            <i class="fas fa-{% if history.neurological_disease %}check text-success{% else %}times text-danger{% endif %}"></i>
+                                            بیماری عصبی
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="text-end">
+                                            <i class="fas fa-{% if history.kidney_disease %}check text-success{% else %}times text-danger{% endif %}"></i>
+                                            بیماری کلیوی
+                                        </li>
+                                        <li class="text-end">
+                                            <i class="fas fa-{% if history.eye_disease %}check text-success{% else %}times text-danger{% endif %}"></i>
+                                            بیماری چشمی
+                                        </li>
+                                        <li class="text-end">
+                                            <i class="fas fa-{% if history.foot_ulcer %}check text-success{% else %}times text-danger{% endif %}"></i>
+                                            زخم پا
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Other Diseases -->
+                    {% if history.other_diseases %}
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <h6>سایر بیماری‌ها/شرایط</h6>
+                            <p>{{ history.other_diseases }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info text-end">
+                <h5>سابقه پزشکی یافت نشد</h5>
+                <p>شما هنوز هیچ سابقه پزشکی ثبت نکرده‌اید. برای افزودن اولین ورودی روی دکمه بالا کلیک کنید.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

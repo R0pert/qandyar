@@ -1,0 +1,1 @@
+mkvirtualenv myvirtualenv --python=/usr/bin/python3.10

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0 text-end"><i class="fas fa-file-medical"></i> فرم سوابق پزشکی</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <!-- Personal Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h5 class="border-bottom pb-2 text-end">اطلاعات شخصی</h5>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="age" class="form-label text-end">سن</label>
+                                <input type="number" class="form-control text-end" id="age" name="age" 
+                                       value="{{ medical_history.age if medical_history }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="height" class="form-label text-end">قد (سانتی‌متر)</label>
+                                <input type="number" step="0.1" class="form-control text-end" id="height" name="height"
+                                       value="{{ medical_history.height if medical_history }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="weight" class="form-label text-end">وزن (کیلوگرم)</label>
+                                <input type="number" step="0.1" class="form-control text-end" id="weight" name="weight"
+                                       value="{{ medical_history.weight if medical_history }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visit Reason -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h5 class="border-bottom pb-2 text-end">علت مراجعه</h5>
+                            <div class="mb-3">
+                                <label for="visit_reason" class="form-label text-end">دلیل مراجعه</label>
+                                <textarea class="form-control text-end" id="visit_reason" name="visit_reason" rows="3"
+                                          placeholder="لطفاً دلیل مراجعه خود را شرح دهید...">{{ medical_history.visit_reason if medical_history }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medical History -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h5 class="border-bottom pb-2 text-end">سابقه پزشکی</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="diabetes_duration" class="form-label text-end">مدت زمان دیابت</label>
+                                <select class="form-select text-end" id="diabetes_duration" name="diabetes_duration">
+                                    <option value="">مدت زمان را انتخاب کنید</option>
+                                    <option value="Less than 1 year" {% if medical_history and medical_history.diabetes_duration == 'Less than 1 year' %}selected{% endif %}>کمتر از ۱ سال</option>
+                                    <option value="1-5 years" {% if medical_history and medical_history.diabetes_duration == '1-5 years' %}selected{% endif %}>۱-۵ سال</option>
+                                    <option value="5-10 years" {% if medical_history and medical_history.diabetes_duration == '5-10 years' %}selected{% endif %}>۵-۱۰ سال</option>
+                                    <option value="More than 10 years" {% if medical_history and medical_history.diabetes_duration == 'More than 10 years' %}selected{% endif %}>بیشتر از ۱۰ سال</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medical Conditions -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h6 class="mb-3 text-end">وضعیت‌های پزشکی (موارد مربوطه را انتخاب کنید)</h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check mb-2 text-end">
+                                        <input class="form-check-input" type="checkbox" id="high_blood_pressure" 
+                                               name="high_blood_pressure" {% if medical_history and medical_history.high_blood_pressure %}checked{% endif %}>
+                                        <label class="form-check-label" for="high_blood_pressure">
+                                            فشار خون بالا
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2 text-end">
+                                        <input class="form-check-input" type="checkbox" id="heart_disease" 
+                                               name="heart_disease" {% if medical_history and medical_history.heart_disease %}checked{% endif %}>
+                                        <label class="form-check-label" for="heart_disease">
+                                            بیماری قلبی
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2 text-end">
+                                        <input class="form-check-input" type="checkbox" id="neurological_disease" 
+                                               name="neurological_disease" {% if medical_history and medical_history.neurological_disease %}checked{% endif %}>
+                                        <label class="form-check-label" for="neurological_disease">
+                                            بیماری عصبی
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check mb-2 text-end">
+                                        <input class="form-check-input" type="checkbox" id="kidney_disease" 
+                                               name="kidney_disease" {% if medical_history and medical_history.kidney_disease %}checked{% endif %}>
+                                        <label class="form-check-label" for="kidney_disease">
+                                            بیماری کلیوی
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2 text-end">
+                                        <input class="form-check-input" type="checkbox" id="eye_disease" 
+                                               name="eye_disease" {% if medical_history and medical_history.eye_disease %}checked{% endif %}>
+                                        <label class="form-check-label" for="eye_disease">
+                                            بیماری چشمی
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2 text-end">
+                                        <input class="form-check-input" type="checkbox" id="foot_ulcer" 
+                                               name="foot_ulcer" {% if medical_history and medical_history.foot_ulcer %}checked{% endif %}>
+                                        <label class="form-check-label" for="foot_ulcer">
+                                            زخم پا
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Diseases -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="other_diseases" class="form-label text-end">سایر بیماری‌ها یا شرایط</label>
+                                <textarea class="form-control text-end" id="other_diseases" name="other_diseases" rows="3"
+                                          placeholder="لطفاً سایر شرایط پزشکی خود را فهرست کنید...">{{ medical_history.other_diseases if medical_history }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Section (Placeholder for future implementation) -->
+                   <!-- <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h5 class="border-bottom pb-2">Medical Documents </h5>
+                            <a href="{{ url_for('patient_medication_images') }}" class="btn btn-light">
+				    <i class="fas fa-images"></i> Manage Images
+			    </a>
+			    <a href="{{ url_for('patient_medical_documents') }}" class="btn btn-light">
+		                <i class="fas fa-folder-open"></i> Manage Documents
+		            </a>
+                        </div>
+                    </div> -->
+
+                    <div class="row">
+                        <div class="col-md-12 text-end">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> ثبت سوابق پزشکی
+                            </button>
+                            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">
+                                انصراف
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* RTL adjustments for form check */
+.form-check {
+    padding-right: 1.5em;
+    padding-left: 0;
+    text-align: right;
+}
+
+.form-check-input {
+    float: right;
+    margin-right: -1.5em;
+    margin-left: 0.5em;
+}
+
+/* Adjust text alignment for form controls */
+.form-control.text-end,
+.form-select.text-end {
+    text-align: right;
+}
+
+/* Adjust border for RTL */
+.border-bottom {
+    border-bottom: 1px solid #dee2e6;
+}
+</style>
+{% endblock %}

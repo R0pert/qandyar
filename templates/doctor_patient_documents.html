@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb" dir="ltr">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_dashboard') }}">داشبورد</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patients') }}">بیماران</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}">{{ patient.name }}</a></li>
+                <li class="breadcrumb-item active">اسناد پزشکی</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-file-medical"></i> اسناد پزشکی - {{ patient.name }}</h2>
+            <a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به بیمار
+            </a>
+        </div>
+
+        <!-- Patient Info Card -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row text-end">
+                    <div class="col-md-4">
+                        <p><strong>نام بیمار:</strong> {{ patient.name }}</p>
+                        <p><strong>کد ملی:</strong> {{ patient.national_code }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>تلفن:</strong> {{ patient.phone }}</p>
+                        <p><strong>تاریخ ثبت‌نام:</strong> {{ patient.created_at.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>کل اسناد:</strong> {{ all_documents|length }}</p>
+                        <p><strong>آخرین آپلود:</strong> 
+                            {% if all_documents %}
+                                {{ all_documents[0].uploaded_at.strftime('%Y-%m-%d') }}
+                            {% else %}
+                                بدون سند
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Summary -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card text-white bg-danger">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.heart|length }}</h3>
+                        <p class="mb-0">اسناد قلبی</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.neurological|length }}</h3>
+                        <p class="mb-0">اسناد عصبی</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.eye|length }}</h3>
+                        <p class="mb-0">اسناد چشم</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.labtest|length }}</h3>
+                        <p class="mb-0">آزمایشگاه</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.drug|length }}</h3>
+                        <p class="mb-0">تصاویر داروها</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.insulin|length }}</h3>
+                        <p class="mb-0">تصاویر انسولین</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Documents Table -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-list"></i> تمام اسناد</h5>
+            </div>
+            <div class="card-body">
+                {% if all_documents %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover text-end">
+                            <thead>
+                                <tr>
+                                    <th>نام فایل</th>
+                                    <th>نوع</th>
+                                    <th>حجم</th>
+                                    <th>تاریخ آپلود</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for document in all_documents %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-file-{{ 'pdf' if document.filename.endswith('.pdf') else 'image' if document.filename.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')) else 'word' if document.filename.endswith(('.doc', '.docx')) else 'text' if document.filename.endswith('.txt') else 'file' }} text-primary ms-2"></i>
+                                        {{ document.filename }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'danger' if document.document_type == 'heart' 
+                                            else 'warning' if document.document_type == 'neurological'
+                                            else 'info' if document.document_type == 'eye'
+                                            else 'success' if document.document_type == 'labtest'
+                                            else 'primary' if document.document_type == 'drug'
+                                            else 'secondary' 
+                                        }}">
+                                            {% if document.document_type == 'heart' %}
+                                                قلبی
+                                            {% elif document.document_type == 'neurological' %}
+                                                عصبی
+                                            {% elif document.document_type == 'eye' %}
+                                                چشم
+                                            {% elif document.document_type == 'labtest' %}
+                                                آزمایشگاه
+                                            {% elif document.document_type == 'drug' %}
+                                                داروها
+                                            {% elif document.document_type == 'insulin' %}
+                                                انسولین
+                                            {% else %}
+                                                {{ document.document_type|title }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ (document.size / 1024)|round(2) }} کیلوبایت</td>
+                                    <td>{{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" dir="ltr">
+                                            <a href="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                                               class="btn btn-outline-primary" target="_blank">
+                                                <i class="fas fa-eye"></i> مشاهده
+                                            </a>
+                                            <a href="{{ url_for('download_medical_document', document_id=document.id) }}" 
+                                               class="btn btn-outline-success">
+                                                <i class="fas fa-download"></i> دانلود
+                                            </a>
+                                            <a href="{{ url_for('view_document_ocr', document_id=document.id) }}" 
+                                               class="btn btn-outline-warning">
+                                                <i class="fas fa-search"></i> OCR
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-medical fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">هیچ سند پزشکی وجود ندارد</h5>
+                        <p class="text-muted">این بیمار هنوز هیچ سند پزشکی آپلود نکرده است.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Documents by Type -->
+        {% for doc_type, documents in documents_by_type.items() %}
+            {% if documents %}
+            <div class="card mb-4">
+                <div class="card-header bg-{{ 
+                    'danger' if doc_type == 'heart' 
+                    else 'warning' if doc_type == 'neurological'
+                    else 'info' if doc_type == 'eye'
+                    else 'success' if doc_type == 'labtest'
+                    else 'primary' if doc_type == 'drug'
+                    else 'secondary' 
+                }} text-white">
+                    <h5 class="mb-0 text-center">
+                        <i class="fas fa-{{ 
+                            'heart' if doc_type == 'heart' 
+                            else 'brain' if doc_type == 'neurological'
+                            else 'eye' if doc_type == 'eye'
+                            else 'flask' if doc_type == 'labtest'
+                            else 'pills' if doc_type == 'drug'
+                            else 'syringe' 
+                        }}"></i>
+                        {% if doc_type == 'heart' %}
+                            اسناد قلبی
+                        {% elif doc_type == 'neurological' %}
+                            اسناد عصبی
+                        {% elif doc_type == 'eye' %}
+                            اسناد چشم
+                        {% elif doc_type == 'labtest' %}
+                            نتایج آزمایشگاه
+                        {% elif doc_type == 'drug' %}
+                            تصاویر داروها
+                        {% elif doc_type == 'insulin' %}
+                            تصاویر انسولین
+                        {% else %}
+                            {{ doc_type|title }}
+                        {% endif %}
+                        ({{ documents|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for document in documents %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card document-card h-100">
+                                <div class="card-body text-end">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-file-{{ 'pdf' if document.filename.endswith('.pdf') else 'image' if document.filename.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')) else 'word' if document.filename.endswith(('.doc', '.docx')) else 'text' if document.filename.endswith('.txt') else 'file' }} text-primary ms-2 fa-lg"></i>
+                                        <h6 class="mb-0 text-truncate" title="{{ document.filename }}">
+                                            {{ document.filename }}
+                                        </h6>
+                                    </div>
+                                    <p class="text-muted mb-2">
+                                        <small>آپلود شده در: {{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</small><br>
+                                        <small>حجم: {{ (document.size / 1024)|round(2) }} کیلوبایت</small>
+                                    </p>
+                                    <div class="btn-group w-100" dir="ltr">
+                                        <a href="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                                           class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-eye"></i> مشاهده
+                                        </a>
+                                        <a href="{{ url_for('download_medical_document', document_id=document.id) }}" 
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-download"></i> دانلود
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-bolt"></i> عملیات سریع</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-user-injured"></i> جزئیات بیمار
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('doctor_patient_medications', patient_id=patient.id) }}" class="btn btn-outline-success w-100 mb-2">
+                            <i class="fas fa-pills"></i> مشاهده داروها
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-outline-info w-100 mb-2">
+                            <i class="fas fa-calendar-alt"></i> نوبت‌ها
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.document-card {
+    transition: transform 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+}
+
+.document-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card {
+    border: 1px solid #dee2e6;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+</style>
+{% endblock %}

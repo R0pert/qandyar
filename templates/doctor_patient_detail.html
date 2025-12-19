@@ -1,0 +1,553 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+       <!-- <nav aria-label="breadcrumb" dir="ltr">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_dashboard') }}">داشبورد</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patients') }}">بیماران</a></li>
+                <li class="breadcrumb-item active">{{ patient.name }}</li>
+            </ol>
+        </nav> -->
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-user-injured"></i> جزئیات بیمار: {{ patient.name }}</h2>
+            <a href="{{ url_for('doctor_patients') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به بیماران
+            </a>
+        </div>
+
+        <!-- Patient Basic Information -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end"><i class="fas fa-info-circle"></i> اطلاعات پایه</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-end">
+                            <div class="col-md-6">
+                                <p><strong>نام کامل:</strong><br>{{ patient.name }}</p>
+                                <p><strong>نام کاربری:</strong><br>{{ patient.username }}</p>
+                                <p><strong>کد ملی:</strong><br>{{ patient.national_code }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>تلفن:</strong><br>{{ patient.phone }}</p>
+                                <p><strong>تاریخ ثبت‌نام:</strong><br>{{ patient.created_at.strftime('%Y-%m-%d') }}</p>
+                                <p><strong>پرونده‌های پزشکی:</strong><br>
+                                    <span class="badge bg-{{ 'success' if medical_history_list else 'warning' }}">
+                                        {{ medical_history_list|length }} پرونده
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Latest Medical Summary -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end"><i class="fas fa-file-medical"></i> خلاصه پزشکی آخرین</h5>
+                    </div>
+                    <div class="card-body text-end">
+                        {% if latest_medical_history %}
+                            <p><strong>آخرین به‌روزرسانی:</strong> {{ latest_medical_history.submission_date.strftime('%Y-%m-%d') }}</p>
+                            <p><strong>سن:</strong> {{ latest_medical_history.age }}</p>
+                            <p><strong>قد:</strong> {{ latest_medical_history.height }} سانتی‌متر</p>
+                            <p><strong>وزن:</strong> {{ latest_medical_history.weight }} کیلوگرم</p>
+                            <p><strong>مدت دیابت:</strong> {{ latest_medical_history.diabetes_duration or 'مشخص نشده' }}</p>
+                        {% else %}
+                            <p class="text-muted">هنوز سابقه پزشکی ثبت نشده است.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Conditions Summary -->
+        {% if latest_medical_history %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end"><i class="fas fa-heartbeat"></i> وضعیت‌های پزشکی</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-end">
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span>فشار خون بالا</span>
+                                    <i class="fas fa-{% if latest_medical_history.high_blood_pressure %}check text-success{% else %}times text-secondary{% endif %} ms-2"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <span>بیماری قلبی</span>
+                                    <i class="fas fa-{% if latest_medical_history.heart_disease %}check text-success{% else %}times text-secondary{% endif %} ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span>بیماری عصبی</span>
+                                    <i class="fas fa-{% if latest_medical_history.neurological_disease %}check text-success{% else %}times text-secondary{% endif %} ms-2"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <span>بیماری کلیوی</span>
+                                    <i class="fas fa-{% if latest_medical_history.kidney_disease %}check text-success{% else %}times text-secondary{% endif %} ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span>بیماری چشمی</span>
+                                    <i class="fas fa-{% if latest_medical_history.eye_disease %}check text-success{% else %}times text-secondary{% endif %} ms-2"></i>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <span>زخم پا</span>
+                                    <i class="fas fa-{% if latest_medical_history.foot_ulcer %}check text-success{% else %}times text-secondary{% endif %} ms-2"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if latest_medical_history.other_diseases %}
+                        <div class="row mt-3">
+                            <div class="col-md-12 text-end">
+                                <strong>سایر شرایط:</strong>
+                                <p class="mt-1">{{ latest_medical_history.other_diseases }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Visit Reason -->
+        {% if latest_medical_history and latest_medical_history.visit_reason %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end"><i class="fas fa-comment-medical"></i> علت مراجعه</h5>
+                    </div>
+                    <div class="card-body text-end">
+                        <p>{{ latest_medical_history.visit_reason }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Medical History Timeline -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end"><i class="fas fa-history"></i> تاریخچه پزشکی</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if medical_history_list %}
+                            <div class="timeline">
+                                {% for history in medical_history_list %}
+                                <div class="timeline-item mb-4">
+                                    <div class="timeline-date text-end">
+                                        <strong>{{ history.submission_date.strftime('%Y-%m-%d') }}</strong>
+                                        <span class="badge bg-secondary">نسخه {{ history.version }}</span>
+                                    </div>
+                                    <div class="timeline-content card">
+                                        <div class="card-body text-end">
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <strong>اطلاعات شخصی:</strong>
+                                                    <p class="mb-1">سن: {{ history.age }}</p>
+                                                    <p class="mb-1">قد: {{ history.height }} سانتی‌متر</p>
+                                                    <p class="mb-1">وزن: {{ history.weight }} کیلوگرم</p>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <strong>دیابت:</strong>
+                                                    <p>{{ history.diabetes_duration or 'مشخص نشده' }}</p>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <strong>شرایط:</strong>
+                                                    <div class="condition-list">
+                                                        {% if history.high_blood_pressure %}<span class="badge bg-primary ms-1 mb-1">فشار خون</span>{% endif %}
+                                                        {% if history.heart_disease %}<span class="badge bg-danger ms-1 mb-1">قلب</span>{% endif %}
+                                                        {% if history.neurological_disease %}<span class="badge bg-warning ms-1 mb-1">عصبی</span>{% endif %}
+                                                        {% if history.kidney_disease %}<span class="badge bg-info ms-1 mb-1">کلیه</span>{% endif %}
+                                                        {% if history.eye_disease %}<span class="badge bg-success ms-1 mb-1">چشم</span>{% endif %}
+                                                        {% if history.foot_ulcer %}<span class="badge bg-dark ms-1 mb-1">زخم پا</span>{% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% if history.visit_reason %}
+                                            <div class="row mt-2">
+                                                <div class="col-md-12 text-end">
+                                                    <strong>علت مراجعه:</strong>
+                                                    <p class="mt-1">{{ history.visit_reason }}</p>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-end">هیچ سابقه پزشکی یافت نشد.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointment History -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end"><i class="fas fa-calendar-alt"></i> تاریخچه نوبت‌ها</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if appointments %}
+                            <div class="table-responsive">
+                                <table class="table table-striped text-end">
+                                    <thead>
+                                        <tr>
+                                            <th>تاریخ و ساعت</th>
+                                            <th>وضعیت</th>
+                                            <th>یادداشت</th>
+                                            <th>تاریخ ایجاد</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for appointment in appointments %}
+                                        <tr>
+                                            <td>{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 
+                                                    'warning' if appointment.status == 'pending' 
+                                                    else 'success' if appointment.status == 'confirmed' 
+                                                    else 'danger' if appointment.status == 'cancelled'
+                                                    else 'info' 
+                                                }}">
+                                                    {% if appointment.status == 'pending' %}
+                                                        در انتظار
+                                                    {% elif appointment.status == 'confirmed' %}
+                                                        تایید شده
+                                                    {% elif appointment.status == 'cancelled' %}
+                                                        لغو شده
+                                                    {% elif appointment.status == 'completed' %}
+                                                        تکمیل شده
+                                                    {% else %}
+                                                        {{ appointment.status|title }}
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+                                            <td>{{ appointment.notes or '-' }}</td>
+                                            <td>{{ appointment.created_at.strftime('%Y-%m-%d') }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-end">هیچ نوبتی برای این بیمار یافت نشد.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+	
+	<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-end"><i class="fas fa-file-medical"></i> اسناد پزشکی</h5>
+                <a href="{{ url_for('doctor_view_patient_documents', patient_id=patient.id) }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-folder-open"></i> مشاهده همه اسناد
+                </a>
+            </div>
+            <div class="card-body">
+                {% set patient_documents = patient.documents %}
+                {% if patient_documents %}
+                    <div class="row">
+                        {% for document in patient_documents[:6] %}
+                        <div class="col-md-4 mb-3">
+                            <div class="border rounded p-3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-file-{{ 'pdf' if document.filename.endswith('.pdf') else 'image' if document.filename.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')) else 'word' if document.filename.endswith(('.doc', '.docx')) else 'text' if document.filename.endswith('.txt') else 'file' }} text-primary ms-2"></i>
+                                    <h6 class="mb-0 text-truncate text-end" title="{{ document.filename }}">
+                                        {{ document.filename }}
+                                    </h6>
+                                </div>
+                                <p class="mb-1 text-muted text-end">
+                                    <small>
+                                        <span class="badge bg-{{ 
+                                            'danger' if document.document_type == 'heart' 
+                                            else 'warning' if document.document_type == 'neurological'
+                                            else 'info' if document.document_type == 'eye'
+                                            else 'success' if document.document_type == 'labtest'
+                                            else 'primary' if document.document_type == 'drug'
+                                            else 'secondary' 
+                                        }}">
+                                            {% if document.document_type == 'heart' %}
+                                                قلبی
+                                            {% elif document.document_type == 'neurological' %}
+                                                عصبی
+                                            {% elif document.document_type == 'eye' %}
+                                                چشم
+                                            {% elif document.document_type == 'labtest' %}
+                                                آزمایشگاه
+                                            {% elif document.document_type == 'drug' %}
+                                                داروها
+                                            {% elif document.document_type == 'insulin' %}
+                                                انسولین
+                                            {% else %}
+                                                {{ document.document_type|title }}
+                                            {% endif %}
+                                        </span>
+                                    </small>
+                                </p>
+                                <p class="mb-2 text-muted text-end">
+                                    <small>آپلود شده در: {{ document.uploaded_at.strftime('%Y-%m-%d') }}</small>
+                                </p>
+                                <div class="btn-group w-100" dir="ltr">
+                                    <a href="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('download_medical_document', document_id=document.id) }}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if patient_documents|length > 6 %}
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('doctor_view_patient_documents', patient_id=patient.id) }}" class="btn btn-outline-primary">
+                                مشاهده همه {{ patient_documents|length }} سند
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-end">هنوز سند پزشکی آپلود نشده است.</p>
+                    <div class="text-end">
+                        <a href="{{ url_for('doctor_view_patient_documents', patient_id=patient.id) }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-folder-open"></i> مشاهده اسناد
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+	<!-- Medication Images Section -->
+			<div class="row mb-4">
+			    <div class="col-md-12">
+				<div class="card">
+				    <div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0 text-end"><i class="fas fa-capsules"></i> تصاویر داروها</h5>
+					<a href="{{ url_for('doctor_view_patient_medication_images', patient_id=patient.id) }}" class="btn btn-sm btn-warning">
+					    <i class="fas fa-images"></i> مشاهده همه تصاویر
+					</a>
+				    </div>
+				    <div class="card-body">
+					{% if medication_images_with_data %}
+					    <div class="row">
+						{% for item in medication_images_with_data[:6] %}
+						{% set image = item.image %}
+						{% set schedule = item.schedule %}
+						<div class="col-md-4 mb-3">
+						    <div class="border rounded p-3">
+						        <div class="d-flex align-items-center mb-2">
+						            <i class="fas fa-{{ 'pills' if image.image_type == 'oral' else 'syringe' }} text-{{ 'info' if image.image_type == 'oral' else 'warning' }} ms-2"></i>
+						            <h6 class="mb-0 text-truncate text-end" title="{{ image.filename }}">
+						                {{ image.filename }}
+						            </h6>
+						        </div>
+						        <p class="mb-1 text-muted text-end">
+						            <small>
+						                <span class="badge bg-{{ 'info' if image.image_type == 'oral' else 'warning' }}">
+						                    {% if image.image_type == 'oral' %}
+						                        خوراکی
+						                    {% else %}
+						                        انسولین
+						                    {% endif %}
+						                </span>
+						                
+						                <!-- Oral Medication Frequency -->
+						                {% if image.image_type == 'oral' and image.frequency %}
+						                    <br><small><strong>فراوانی:</strong> {{ image.frequency }}</small>
+						                {% endif %}
+						                
+						                <!-- Insulin Dosing Schedule -->
+						                {% if image.image_type == 'insulin' and schedule %}
+						                    <br>
+						                    <small><strong>برنامه دوز مصرفی:</strong></small><br>
+						                    {% for dose in schedule[:2] %}
+						                        <small>{{ dose.frequency }}: {{ dose.dosage }}</small><br>
+						                    {% endfor %}
+						                    {% if schedule|length > 2 %}
+						                        <small>+ {{ schedule|length - 2 }} مورد دیگر...</small>
+						                    {% endif %}
+						                {% endif %}
+						            </small>
+						        </p>
+						        <p class="mb-2 text-muted text-end">
+						            <small>آپلود شده در: {{ image.uploaded_at.strftime('%Y-%m-%d') }}</small>
+						        </p>
+						        <div class="btn-group w-100" dir="ltr">
+						            <a href="{{ url_for('view_medication_image', image_id=image.id) }}" 
+						               class="btn btn-sm btn-outline-primary" target="_blank">
+						                <i class="fas fa-eye"></i>
+						            </a>
+						            <a href="{{ url_for('download_medication_image', image_id=image.id) }}" 
+						               class="btn btn-sm btn-outline-success">
+						                <i class="fas fa-download"></i>
+						            </a>
+						        </div>
+						    </div>
+						</div>
+						{% endfor %}
+					    </div>
+					    {% if medication_images_with_data|length > 6 %}
+						<div class="text-center mt-3">
+						    <a href="{{ url_for('doctor_view_patient_medication_images', patient_id=patient.id) }}" class="btn btn-outline-warning">
+						        مشاهده همه {{ medication_images_with_data|length }} تصویر دارو
+						    </a>
+						</div>
+					    {% endif %}
+					{% else %}
+					    <p class="text-muted text-end">هنوز تصویر دارویی آپلود نشده است.</p>
+					    <div class="text-end">
+						<a href="{{ url_for('doctor_view_patient_medication_images', patient_id=patient.id) }}" class="btn btn-warning btn-sm">
+						    <i class="fas fa-images"></i> مشاهده تصاویر دارو
+						</a>
+					    </div>
+					{% endif %}
+				    </div>
+				</div>
+			    </div>
+			</div>   
+	<!-- Current Medications -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-end"><i class="fas fa-pills"></i> داروهای فعلی</h5>
+                        <div>
+                            <a href="{{ url_for('doctor_patient_medications', patient_id=patient.id) }}" class="btn btn-sm btn-outline-primary ms-2">
+                                مشاهده همه داروها
+                            </a>
+                            <a href="{{ url_for('prescribe_medication', patient_id=patient.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i> تجویز جدید
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% set current_medications = patient.medications|sort(attribute='created_at', reverse=true) %}
+                        {% if current_medications %}
+                            <div class="row">
+                                {% for medication in current_medications[:4] %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="border rounded p-3 text-end">
+                                        <h6 class="text-primary">{{ medication.name }}</h6>
+                                        <p class="mb-1"><strong>دوز:</strong> {{ medication.dosage }}</p>
+                                        <p class="mb-1"><strong>فراوانی:</strong> 
+                                            {% if medication.times_per_day == 1 %}
+                                                یک بار در روز
+                                            {% elif medication.times_per_day == 2 %}
+                                                دو بار در روز
+                                            {% elif medication.times_per_day == 3 %}
+                                                سه بار در روز
+                                            {% else %}
+                                                {{ medication.times_per_day }} بار در روز
+                                            {% endif %}
+                                        </p>
+                                        {% if medication.notes %}
+                                            <p class="mb-0"><strong>یادداشت:</strong> {{ medication.notes[:50] }}{% if medication.notes|length > 50 %}...{% endif %}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if current_medications|length > 4 %}
+                                <div class="text-center mt-3">
+                                    <a href="{{ url_for('view_patient_medications', patient_id=patient.id) }}" class="btn btn-sm btn-outline-primary">
+                                        مشاهده همه {{ current_medications|length }} دارو
+                                    </a>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-muted text-end">هنوز دارویی تجویز نشده است.</p>
+                            <div class="text-end">
+                                <a href="{{ url_for('prescribe_medication', patient_id=patient.id) }}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> تجویز اولین دارو
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-right: 30px;
+    padding-left: 0;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    right: 15px;
+    left: auto;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    right: -23px;
+    left: auto;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #0d6efd;
+    border: 2px solid white;
+}
+
+.timeline-date {
+    margin-bottom: 10px;
+    color: #6c757d;
+    text-align: right;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+}
+
+.condition-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+</style>
+{% endblock %}

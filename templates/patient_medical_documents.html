@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-file-medical"></i> اسناد پزشکی من</h2>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به داشبورد
+            </a>
+        </div>
+        <p class="text-muted text-end">اسناد پزشکی، نتایج آزمایش‌ها و تصاویر پزشکی خود را آپلود و مدیریت کنید.</p>
+
+        <!-- Upload Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0 text-center"><i class="fas fa-upload"></i> آپلود سند جدید</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('upload_medical_document') }}" enctype="multipart/form-data" id="uploadForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="document_type" class="form-label">نوع سند *</label>
+                                <select class="form-select text-end" id="document_type" name="document_type" required>
+                                    <option value="">نوع سند را انتخاب کنید</option>
+                                    <option value="heart">اسناد پزشکی قلبی</option>
+                                    <option value="neurological">اسناد پزشکی عصبی</option>
+                                    <option value="eye">اسناد پزشکی چشم</option>
+                                    <option value="labtest">نتایج آزمایشگاه</option>
+                                    <option value="drug">تصاویر داروها</option>
+                                    <option value="insulin">تصاویر انسولین</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="file" class="form-label">انتخاب فایل *</label>
+                                <input type="file" class="form-control" id="file" name="file" required 
+                                       accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.txt,.dcm,.dicom">
+                                <div class="form-text text-end">
+                                    فرمت‌های پشتیبانی شده: PDF, JPG, PNG, GIF, DOC, TXT, DICOM. حداکثر حجم: ۱۶ مگابایت
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">توضیحات (اختیاری)</label>
+                        <textarea class="form-control text-end" id="description" name="description" rows="2" 
+                                  placeholder="توضیح مختصری درباره این سند..."></textarea>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="uploadButton">
+                            <i class="fas fa-upload"></i> آپلود سند
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Documents Summary -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="card text-white bg-danger">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.heart|length }}</h3>
+                        <p class="mb-0">اسناد قلبی</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.neurological|length }}</h3>
+                        <p class="mb-0">اسناد عصبی</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.eye|length }}</h3>
+                        <p class="mb-0">اسناد چشم</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.labtest|length }}</h3>
+                        <p class="mb-0">آزمایشگاه</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.drug|length }}</h3>
+                        <p class="mb-0">تصاویر داروها</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body text-center">
+                        <h3>{{ documents_by_type.insulin|length }}</h3>
+                        <p class="mb-0">تصاویر انسولین</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents List -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-folder-open"></i> تمام اسناد پزشکی</h5>
+            </div>
+            <div class="card-body">
+                {% if all_documents %}
+                    <div class="table-responsive">
+                        <table class="table table-striped text-end">
+                            <thead>
+                                <tr>
+                                    <th>نام فایل</th>
+                                    <th>نوع</th>
+                                    <th>حجم</th>
+                                    <th>تاریخ آپلود</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for document in all_documents %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-file-{{ 'pdf' if document.filename.endswith('.pdf') else 'image' if document.filename.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')) else 'word' if document.filename.endswith(('.doc', '.docx')) else 'text' if document.filename.endswith('.txt') else 'file' }} text-primary ms-2"></i>
+                                        {{ document.filename }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'danger' if document.document_type == 'heart' 
+                                            else 'warning' if document.document_type == 'neurological'
+                                            else 'info' if document.document_type == 'eye'
+                                            else 'success' if document.document_type == 'labtest'
+                                            else 'primary' if document.document_type == 'drug'
+                                            else 'secondary' 
+                                        }}">
+                                            {% if document.document_type == 'heart' %}
+                                                قلبی
+                                            {% elif document.document_type == 'neurological' %}
+                                                عصبی
+                                            {% elif document.document_type == 'eye' %}
+                                                چشم
+                                            {% elif document.document_type == 'labtest' %}
+                                                آزمایشگاه
+                                            {% elif document.document_type == 'drug' %}
+                                                داروها
+                                            {% elif document.document_type == 'insulin' %}
+                                                انسولین
+                                            {% else %}
+                                                {{ document.document_type|title }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ (document.size / 1024)|round(2) }} کیلوبایت</td>
+                                    <td>{{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" dir="ltr">
+                                            <a href="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                                               class="btn btn-outline-primary" target="_blank">
+                                                <i class="fas fa-eye"></i> مشاهده
+                                            </a>
+                                            <a href="{{ url_for('download_medical_document', document_id=document.id) }}" 
+                                               class="btn btn-outline-success">
+                                                <i class="fas fa-download"></i> دانلود
+                                            </a>
+                                            <form method="POST" action="{{ url_for('delete_medical_document', document_id=document.id) }}" 
+                                                  class="d-inline" onsubmit="return confirm('آیا مطمئن هستید که می‌خواهید این سند را حذف کنید؟');">
+                                                <button type="submit" class="btn btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-medical fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">هیچ سند پزشکی وجود ندارد</h4>
+                        <p class="text-muted">شما هنوز هیچ سند پزشکی آپلود نکرده‌اید.</p>
+                        <p class="text-muted">برای افزودن اولین سند از فرم آپلود بالا استفاده کنید.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Document Type Sections -->
+        {% for doc_type, documents in documents_by_type.items() %}
+            {% if documents %}
+            <div class="card mt-4">
+                <div class="card-header bg-{{ 
+                    'danger' if doc_type == 'heart' 
+                    else 'warning' if doc_type == 'neurological'
+                    else 'info' if doc_type == 'eye'
+                    else 'success' if doc_type == 'labtest'
+                    else 'primary' if doc_type == 'drug'
+                    else 'secondary' 
+                }} text-white">
+                    <h5 class="mb-0 text-center">
+                        <i class="fas fa-{{ 
+                            'heart' if doc_type == 'heart' 
+                            else 'brain' if doc_type == 'neurological'
+                            else 'eye' if doc_type == 'eye'
+                            else 'flask' if doc_type == 'labtest'
+                            else 'pills' if doc_type == 'drug'
+                            else 'syringe' 
+                        }}"></i>
+                        {% if doc_type == 'heart' %}
+                            اسناد قلبی
+                        {% elif doc_type == 'neurological' %}
+                            اسناد عصبی
+                        {% elif doc_type == 'eye' %}
+                            اسناد چشم
+                        {% elif doc_type == 'labtest' %}
+                            نتایج آزمایشگاه
+                        {% elif doc_type == 'drug' %}
+                            تصاویر داروها
+                        {% elif doc_type == 'insulin' %}
+                            تصاویر انسولین
+                        {% else %}
+                            {{ doc_type|title }}
+                        {% endif %}
+                        ({{ documents|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for document in documents %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card document-card">
+                                <div class="card-body text-end">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-file-{{ 'pdf' if document.filename.endswith('.pdf') else 'image' if document.filename.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')) else 'word' if document.filename.endswith(('.doc', '.docx')) else 'text' if document.filename.endswith('.txt') else 'file' }} text-primary ms-2 fa-lg"></i>
+                                        <h6 class="mb-0 text-truncate">{{ document.filename }}</h6>
+                                    </div>
+                                    <p class="text-muted mb-2">
+                                        <small>تاریخ آپلود: {{ document.uploaded_at.strftime('%Y-%m-%d') }}</small><br>
+                                        <small>حجم: {{ (document.size / 1024)|round(2) }} کیلوبایت</small>
+                                    </p>
+                                    <div class="btn-group w-100" dir="ltr">
+                                        <a href="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                                           class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('download_medical_document', document_id=document.id) }}" 
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('delete_medical_document', document_id=document.id) }}" 
+                                              class="d-inline" onsubmit="return confirm('آیا مطمئن هستید که می‌خواهید این سند را حذف کنید؟');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.document-card {
+    transition: transform 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+}
+
+.document-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card {
+    border: 1px solid #dee2e6;
+}
+</style>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    const button = document.getElementById('uploadButton');
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال آپلود...';
+});
+
+// File size validation
+document.getElementById('file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const maxSize = 16 * 1024 * 1024; // 16MB in bytes
+    
+    if (file && file.size > maxSize) {
+        alert('حجم فایل از حد مجاز ۱۶ مگابایت بیشتر است. لطفاً فایل کوچکتری انتخاب کنید.');
+        e.target.value = '';
+    }
+});
+</script>
+{% endblock %}

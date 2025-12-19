@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header text-center">
+                <h4 class="mb-0"><i class="fas fa-user-plus"></i> ثبت‌نام بیمار</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">نام کاربری</label>
+                        <input type="text" class="form-control text-end" id="username" name="username" required
+                               placeholder="نام کاربری خود را وارد کنید">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">رمز عبور</label>
+                        <input type="password" class="form-control text-end" id="password" name="password" required
+                               placeholder="رمز عبور خود را وارد کنید">
+                    </div>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">نام کامل</label>
+                        <input type="text" class="form-control text-end" id="name" name="name" required
+                               placeholder="نام و نام خانوادگی خود را وارد کنید">
+                    </div>
+                    <div class="mb-3">
+                        <label for="national_code" class="form-label">کد ملی</label>
+                        <input type="text" class="form-control text-end" id="national_code" name="national_code" required
+                               placeholder="کد ملی خود را وارد کنید" maxlength="10">
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">شماره تماس</label>
+                        <input type="tel" class="form-control text-end" id="phone" name="phone" required
+                               placeholder="شماره تلفن خود را وارد کنید">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">ثبت‌نام</button>
+                </form>
+                <div class="text-center mt-3">
+                    <p>قبلاً حساب کاربری دارید؟ <a href="{{ url_for('login') }}">از اینجا وارد شوید</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

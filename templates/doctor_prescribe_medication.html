@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- <nav aria-label="breadcrumb" dir="ltr">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_dashboard') }}">داشبورد</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patients') }}">بیماران</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}">{{ patient.name }}</a></li>
+                <li class="breadcrumb-item active">تجویز دارو</li>
+            </ol>
+        </nav> -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-user-injured"></i> جزئیات بیمار: joe miller</h2>
+            <a href="/doctor/patients" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به بیماران
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0 text-end"><i class="fas fa-pills"></i> تجویز دارو</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info text-end">
+                    <h6><i class="fas fa-info-circle"></i> تجویز برای: <strong>{{ patient.name }}</strong></h6>
+                    <p class="mb-0">کد ملی: {{ patient.national_code }} | تلفن: {{ patient.phone }}</p>
+                </div>
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">نام دارو *</label>
+                                <input type="text" class="form-control text-end" id="name" name="name" required 
+                                       placeholder="مثال: متفورمین، انسولین، آسپرین">
+                                <div class="form-text text-end">نام کامل دارو را وارد کنید</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="dosage" class="form-label">دوز مصرفی *</label>
+                                <input type="text" class="form-control text-end" id="dosage" name="dosage" required 
+                                       placeholder="مثال: 500mg، 10 واحد، 1 قرص">
+                                <div class="form-text text-end">مقدار و واحد دوز را مشخص کنید</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="times_per_day" class="form-label">تعداد دفعات در روز *</label>
+                                <select class="form-select text-end" id="times_per_day" name="times_per_day" required>
+                                    <option value="">فراوانی را انتخاب کنید</option>
+                                    <option value="1">یک بار در روز</option>
+                                    <option value="2">دو بار در روز</option>
+                                    <option value="3">سه بار در روز</option>
+                                    <option value="4">چهار بار در روز</option>
+                                    <option value="6">هر ۴ ساعت</option>
+                                    <option value="8">هر ۳ ساعت</option>
+                                    <option value="12">هر ۲ ساعت</option>
+                                    <option value="24">هر ساعت</option>
+                                </select>
+                                <div class="form-text text-end">بیمار چند بار باید این دارو را مصرف کند؟</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">دستورات اضافی</label>
+                        <textarea class="form-control text-end" id="notes" name="notes" rows="4" 
+                                  placeholder="هر گونه دستور خاص، جزئیات زمان‌بندی، عوارض جانبی برای مراقبت یا اطلاعات مهم دیگر را وارد کنید..."></textarea>
+                        <div class="form-text text-end">اختیاری: زمان‌بندی خاص، با/بدون غذا، عوارض جانبی و غیره</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('doctor_patient_detail', patient_id=patient.id) }}" class="btn btn-secondary ms-md-2">
+                            <i class="fas fa-arrow-left"></i> انصراف
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> تجویز دارو
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Common Medications Quick Reference -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-lightbulb"></i> مرجع داروهای رایج دیابت</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-end">داروهای خوراکی</h6>
+                        <ul class="list-unstyled text-end">
+                            <li><strong>متفورمین</strong> - 500mg-1000mg، ۲-۳ بار در روز همراه با غذا</li>
+                            <li><strong>گلی بن کلامید</strong> - 2.5mg-5mg، ۱-۲ بار در روز قبل از غذا</li>
+                            <li><strong>گلی کلازید</strong> - 30mg-120mg، ۱-۲ بار در روز قبل از غذا</li>
+                            <li><strong>پیوگلیتازون</strong> - 15mg-30mg، یک بار در روز</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-end">انواع انسولین</h6>
+                        <ul class="list-unstyled text-end">
+                            <li><strong>اثر سریع</strong> - قبل از غذا، ۵-۱۵ واحد</li>
+                            <li><strong>اثر کوتاه</strong> - ۳۰ دقیقه قبل از غذا، ۱۰-۲۰ واحد</li>
+                            <li><strong>اثر متوسط</strong> - یک/دو بار در روز، ۲۰-۴۰ واحد</li>
+                            <li><strong>اثر طولانی</strong> - یک بار در روز، ۱۰-۵۰ واحد</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

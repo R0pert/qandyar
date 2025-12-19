@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">به قندیار خوش آمدید</h1>
+            <p class="lead">به راحتی با پزشک خود نوبت بگیرید و سوابق پزشکی خود را مدیریت کنید.</p>
+            <hr class="my-4">
+            <p>با ایجاد حساب کاربری یا ورود به سیستم شروع کنید.</p>
+            <div class="mt-4">
+                {% if not session.user_id %}
+                    <a class="btn btn-primary btn-lg ms-2" href="{{ url_for('register') }}">
+                        <i class="fas fa-user-plus"></i> ثبت‌نام به عنوان بیمار
+                    </a>
+                    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('login') }}">
+                        <i class="fas fa-sign-in-alt"></i> ورود
+                    </a>
+                {% else %}
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-tachometer-alt"></i> رفتن به داشبورد
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

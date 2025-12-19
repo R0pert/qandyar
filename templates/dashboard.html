@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="text-end">خوش آمدید، {{ user.name }}!</h2>
+        <p class="text-muted text-end">نقش: {% if user.role == 'doctor' %}پزشک{% else %}بیمار{% endif %}</p>
+    </div>
+</div>
+
+{% if is_doctor %}
+<!-- Doctor Dashboard -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h5 class="card-title"><i class="fas fa-users"></i> کل بیماران</h5>
+                <h2 class="card-text">{{ total_patients }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <h5 class="card-title"><i class="fas fa-clock"></i> نوبت‌های در انتظار</h5>
+                <h2 class="card-text">{{ pending_appointments }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h5 class="card-title"><i class="fas fa-calendar-day"></i> نوبت‌های امروز</h5>
+                <h2 class="card-text">{{ today_appointments|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="text-end">نوبت‌های امروز</h5>
+            </div>
+            <div class="card-body">
+                {% if today_appointments %}
+                    <div class="list-group">
+                        {% for appointment in today_appointments %}
+                        <div class="list-group-item text-end">
+                            <h6>{{ appointment.user.name }}</h6>
+                            <p class="mb-1">{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <span class="badge bg-{{ 'warning' if appointment.status == 'pending' else 'success' }}">
+                                {% if appointment.status == 'pending' %}
+                                    در انتظار
+                                {% elif appointment.status == 'confirmed' %}
+                                    تایید شده
+                                {% elif appointment.status == 'cancelled' %}
+                                    لغو شده
+                                {% elif appointment.status == 'completed' %}
+                                    تکمیل شده
+                                {% else %}
+                                    {{ appointment.status|title }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-end">هیچ نوبتی برای امروز وجود ندارد.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="text-end">عملیات سریع</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('doctor_appointments') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar-alt"></i> مدیریت نوبت‌ها
+                    </a>
+                    <a href="{{ url_for('doctor_patients') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-injured"></i> مشاهده بیماران
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Patient Dashboard -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="text-end">نوبت‌های اخیر</h5>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                    <div class="list-group">
+                        {% for appointment in appointments %}
+                        <div class="list-group-item text-end">
+                            <h6>{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</h6>
+                            <span class="badge bg-{{ 
+                                'warning' if appointment.status == 'pending' 
+                                else 'success' if appointment.status == 'confirmed' 
+                                else 'danger' if appointment.status == 'cancelled'
+                                else 'info' 
+                            }}">
+                                {% if appointment.status == 'pending' %}
+                                    در انتظار
+                                {% elif appointment.status == 'confirmed' %}
+                                    تایید شده
+                                {% elif appointment.status == 'cancelled' %}
+                                    لغو شده
+                                {% elif appointment.status == 'completed' %}
+                                    تکمیل شده
+                                {% else %}
+                                    {{ appointment.status|title }}
+                                {% endif %}
+                            </span>
+                            {% if appointment.notes %}
+                                <p class="mt-2 mb-0"><small>{{ appointment.notes }}</small></p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-end">هنوز نوبتی وجود ندارد.</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="{{ url_for('patient_appointments') }}" class="btn btn-primary btn-sm">
+                        مشاهده تمام نوبت‌ها
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="text-end">اطلاعات پزشکی</h5>
+            </div>
+            <div class="card-body text-end">
+                {% if medical_history %}
+                    <p><strong>آخرین به‌روزرسانی:</strong> {{ medical_history.submission_date.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>سن:</strong> {{ medical_history.age }}</p>
+                    <p><strong>قد:</strong> {{ medical_history.height }} سانتی‌متر</p>
+                    <p><strong>وزن:</strong> {{ medical_history.weight }} کیلوگرم</p>
+                {% else %}
+                    <p class="text-muted">هنوز سابقه پزشکی ثبت نشده است.</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="{{ url_for('medical_history') }}" class="btn btn-primary btn-sm ms-2">
+                        به‌روزرسانی سوابق پزشکی
+                    </a>
+                    <a href="{{ url_for('patient_medical_history') }}" class="btn btn-outline-primary btn-sm">
+                        مشاهده سوابق
+                    </a>
+                </div>
+            </div>
+        </div>
+</div>
+<div class="row mt-4">        
+        <div class="card md-12 mt-3">
+            <div class="card-header">
+                <h5 class="text-end">عملیات سریع</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('patient_appointments') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar-plus"></i> رزرو نوبت
+                    </a>
+                    <a href="{{ url_for('medical_history') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-medical"></i> به‌روزرسانی سوابق پزشکی
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-capsules"></i> تصاویر داروها</h5>
+            </div>
+            <div class="card-body text-end">
+                {% set oral_count = user.medication_images|selectattr('image_type', 'equalto', 'oral')|list|length %}
+                {% set insulin_count = user.medication_images|selectattr('image_type', 'equalto', 'insulin')|list|length %}
+                <p>
+                    <strong>داروهای خوراکی:</strong> {{ oral_count }} تصویر<br>
+                    <strong>انسولین:</strong> {{ insulin_count }} تصویر
+                </p>
+                <div class="d-grid">
+                    <a href="{{ url_for('patient_medication_images') }}" class="btn btn-primary">
+                        <i class="fas fa-images"></i> مدیریت تصاویر
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-file-medical"></i> مدارک پزشکی</h5>
+            </div>
+            <div class="card-body text-end">
+                {% set total_docs = user.medical_documents|length %}
+                {% if total_docs > 0 %}
+                    <p>شما <strong>{{ total_docs }}</strong> مدارک پزشکی آپلود کرده‌اید.</p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('patient_medical_documents') }}" class="btn btn-primary">
+                            <i class="fas fa-folder-open"></i> مدیریت مدارک پزشکی
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="text-muted">هنوز هیچ مدرک پزشکی آپلود نشده است.</p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('patient_medical_documents') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-upload"></i> آپلود مدارک پزشکی
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>       
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0 text-end"><i class="fas fa-pills"></i> داروهای فعلی</h5>
+            </div>
+            <div class="card-body">
+                {% if medications %}
+                    <div class="list-group list-group-flush">
+                        {% for medication in medications[:3] %}
+                        <div class="list-group-item px-0 text-end">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1 text-primary">{{ medication.name }}</h6>
+                                <small class="text-muted">{{ medication.dosage }}</small>
+                            </div>
+                            <p class="mb-1">
+                                {% if medication.times_per_day == 1 %}
+                                    <span class="badge bg-info">یک بار در روز</span>
+                                {% elif medication.times_per_day == 2 %}
+                                    <span class="badge bg-warning">دو بار در روز</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ medication.times_per_day }} بار در روز</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if medications|length > 3 %}
+                        <div class="mt-3 text-center">
+                            <a href="{{ url_for('patient_medications') }}" class="btn btn-sm btn-outline-primary">
+                                مشاهده همه {{ medications|length }} دارو
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted mb-3 text-end">هنوز دارویی تجویز نشده است.</p>
+                    <div class="text-end">
+                        <a href="{{ url_for('patient_medications') }}" class="btn btn-sm btn-outline-primary">
+                            مشاهده داروها
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

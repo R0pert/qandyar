@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-capsules"></i> تصاویر داروها</h2>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به داشبورد
+            </a>
+        </div>
+        <p class="text-muted text-end">تصاویر داروهای خوراکی و انسولین خود را برای پیگیری آپلود کنید.</p>
+
+        <!-- Upload Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0 text-center"><i class="fas fa-upload"></i> آپلود تصویر دارو</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('upload_medication_image') }}" enctype="multipart/form-data" id="uploadForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="image_type" class="form-label">نوع دارو *</label>
+                                <select class="form-select text-center" id="image_type" name="image_type" required onchange="toggleFields()">
+                                    <option value="">نوع دارو را انتخاب کنید</option>
+                                    <option value="oral">داروی خوراکی</option>
+                                    <option value="insulin">انسولین</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="file" class="form-label">انتخاب تصویر *</label>
+                                <input type="file" class="form-control" id="file" name="file" required 
+                                       accept=".jpg,.jpeg,.png,.gif,.bmp,.webp">
+                                <div class="form-text text-end">
+                                    فرمت‌های پشتیبانی شده: JPG, PNG, GIF, BMP, WebP. حداکثر حجم: ۱۶ مگابایت
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Oral Medication Fields -->
+                    <div id="oralFields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="frequency" class="form-label">دفعات مصرف *</label>
+                            <input type="text" class="form-control text-end" id="frequency" name="frequency" 
+                                   placeholder="مثال: یک بار در روز، دو بار در روز، بعد از غذا">
+                            <div class="form-text text-end">چند بار این دارو را مصرف می‌کنید؟</div>
+                        </div>
+                    </div>
+
+                    <!-- Insulin Fields -->
+                    <div id="insulinFields" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">برنامه دوز مصرفی *</label>
+                            <div id="dosingScheduleContainer">
+                                <div class="dosing-schedule-item mb-2">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control text-end" name="frequency[]" 
+                                                   placeholder="مثال: صبح، قبل از صبحانه">
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control text-end" name="dosage[]" 
+                                                   placeholder="مثال: ۱۰ واحد، ۵mg">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <button type="button" class="btn btn-danger btn-sm remove-dose" style="display: none;">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="addDose">
+                                <i class="fas fa-plus"></i> افزودن دوز دیگر
+                            </button>
+                            <div class="form-text text-end">تمام زمان‌ها و مقادیر دوز انسولین خود را اضافه کنید</div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="uploadButton">
+                            <i class="fas fa-upload"></i> آپلود تصویر
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Images Summary -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <h3>{{ oral_images|length }}</h3>
+                        <p class="mb-0">تصاویر داروهای خوراکی</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ insulin_images|length }}</h3>
+                        <p class="mb-0">تصاویر انسولین</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Oral Medication Images -->
+        {% if oral_images %}
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0 text-center"><i class="fas fa-pills"></i> تصاویر داروهای خوراکی ({{ oral_images|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for image in oral_images %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card image-card">
+                            <div class="card-img-top">
+                                <img src="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                     class="img-fluid" 
+                                     alt="{{ image.filename }}"
+                                     style="height: 200px; object-fit: cover; width: 100%;">
+                            </div>
+                            <div class="card-body text-end">
+                                <h6 class="card-title text-truncate">{{ image.filename }}</h6>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <strong>دفعات:</strong> {{ image.frequency }}<br>
+                                        <strong>تاریخ آپلود:</strong> {{ image.uploaded_at.strftime('%Y-%m-%d') }}<br>
+                                        <strong>حجم:</strong> {{ (image.size / 1024)|round(2) }} کیلوبایت
+                                    </small>
+                                </p>
+                                <div class="btn-group w-100" dir="ltr">
+                                    <a href="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-expand"></i>
+                                    </a>
+                                    <a href="{{ url_for('download_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_medication_image', image_id=image.id) }}" 
+                                          class="d-inline" onsubmit="return confirm('آیا این تصویر را حذف می‌کنید؟');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Insulin Images -->
+        {% if insulin_images %}
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0 text-center"><i class="fas fa-syringe"></i> تصاویر انسولین ({{ insulin_images|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for image in insulin_images %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card image-card">
+                            <div class="card-img-top">
+                                <img src="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                     class="img-fluid" 
+                                     alt="{{ image.filename }}"
+                                     style="height: 200px; object-fit: cover; width: 100%;">
+                            </div>
+                            <div class="card-body text-end">
+                                <h6 class="card-title text-truncate">{{ image.filename }}</h6>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        {% if image.dosing_schedule %}
+                                            {% set schedule = image.dosing_schedule|from_json %}
+                                            <strong>تعداد دوزها:</strong> {{ schedule|length }}<br>
+                                        {% endif %}
+                                        <strong>تاریخ آپلود:</strong> {{ image.uploaded_at.strftime('%Y-%m-%d') }}<br>
+                                        <strong>حجم:</strong> {{ (image.size / 1024)|round(2) }} کیلوبایت
+                                    </small>
+                                </p>
+                                {% if image.dosing_schedule %}
+                                <div class="mt-2">
+                                    <small><strong>برنامه زمانی:</strong></small>
+                                    <ul class="list-unstyled mb-2 text-end" style="padding-right: 1.5rem;">
+                                        {% set schedule = image.dosing_schedule|from_json %}
+                                        {% for dose in schedule[:2] %}
+                                        <li><small>{{ dose.frequency }}: {{ dose.dosage }}</small></li>
+                                        {% endfor %}
+                                        {% if schedule|length > 2 %}
+                                        <li><small>+ {{ schedule|length - 2 }} مورد دیگر...</small></li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                                <div class="btn-group w-100" dir="ltr">
+                                    <a href="{{ url_for('view_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-expand"></i>
+                                    </a>
+                                    <a href="{{ url_for('download_medication_image', image_id=image.id) }}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_medication_image', image_id=image.id) }}" 
+                                          class="d-inline" onsubmit="return confirm('آیا این تصویر را حذف می‌کنید؟');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- No Images Message -->
+        {% if not oral_images and not insulin_images %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-capsules fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">تصویر دارویی وجود ندارد</h4>
+                <p class="text-muted mb-4">شما هنوز هیچ تصویر دارویی آپلود نکرده‌اید.</p>
+                <p class="text-muted">از فرم آپلود بالا برای افزودن تصاویر داروهای خود استفاده کنید.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.image-card {
+    transition: transform 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+}
+
+.image-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.dosing-schedule-item {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+</style>
+
+<script>
+function toggleFields() {
+    const imageType = document.getElementById('image_type').value;
+    const oralFields = document.getElementById('oralFields');
+    const insulinFields = document.getElementById('insulinFields');
+    
+    oralFields.style.display = imageType === 'oral' ? 'block' : 'none';
+    insulinFields.style.display = imageType === 'insulin' ? 'block' : 'none';
+    
+    // Clear fields when switching
+    if (imageType !== 'oral') {
+        document.getElementById('frequency').value = '';
+    }
+}
+
+// Dosing schedule management
+document.getElementById('addDose').addEventListener('click', function() {
+    const container = document.getElementById('dosingScheduleContainer');
+    const newItem = document.createElement('div');
+    newItem.className = 'dosing-schedule-item mb-2';
+    newItem.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <input type="text" class="form-control text-end" name="frequency[]" 
+                       placeholder="مثال: صبح، قبل از صبحانه" required>
+            </div>
+            <div class="col-md-5">
+                <input type="text" class="form-control text-end" name="dosage[]" 
+                       placeholder="مثال: ۱۰ واحد، ۵mg" required>
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-danger btn-sm remove-dose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(newItem);
+    
+    // Show remove buttons on all but first
+    const removeButtons = container.querySelectorAll('.remove-dose');
+    removeButtons.forEach(btn => btn.style.display = 'inline-block');
+});
+
+// Remove dose button
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-dose') || 
+        e.target.closest('.remove-dose')) {
+        const btn = e.target.classList.contains('remove-dose') ? e.target : e.target.closest('.remove-dose');
+        const item = btn.closest('.dosing-schedule-item');
+        if (item) {
+            item.remove();
+        }
+    }
+});
+
+// Form submission
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    const button = document.getElementById('uploadButton');
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال آپلود...';
+});
+
+// File size validation
+document.getElementById('file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const maxSize = 16 * 1024 * 1024; // 16MB in bytes
+    
+    if (file && file.size > maxSize) {
+        alert('حجم فایل از حد مجاز ۱۶ مگابایت بیشتر است. لطفاً تصویر کوچکتری انتخاب کنید.');
+        e.target.value = '';
+    }
+});
+</script>
+{% endblock %}

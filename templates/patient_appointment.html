@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-calendar-alt"></i> نوبت‌های من</h2>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                <i class="fas fa-plus"></i> رزرو نوبت جدید
+            </button>
+        </div>
+
+        {% if appointments %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0 text-end">تاریخچه نوبت‌ها</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0 text-end">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>تاریخ و ساعت</th>
+                                    <th>وضعیت</th>
+                                    <th>یادداشت</th>
+                                    <th>تاریخ ایجاد</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'warning' if appointment.status == 'pending' 
+                                            else 'success' if appointment.status == 'confirmed' 
+                                            else 'danger' if appointment.status == 'cancelled'
+                                            else 'info' 
+                                        }}">
+                                            {% if appointment.status == 'pending' %}
+                                                در انتظار
+                                            {% elif appointment.status == 'confirmed' %}
+                                                تایید شده
+                                            {% elif appointment.status == 'cancelled' %}
+                                                لغو شده
+                                            {% elif appointment.status == 'completed' %}
+                                                تکمیل شده
+                                            {% else %}
+                                                {{ appointment.status|title }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ appointment.notes or '-' }}</td>
+                                    <td>
+                                        {{ appointment.appointment_date.strftime('%Y-%m-%d') }}<br>
+                                        <small class="text-muted">{{ appointment.appointment_date.strftime('%H:%M') }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info text-end">
+                <h5>نوبتی یافت نشد</h5>
+                <p>شما هنوز هیچ نوبتی رزرو نکرده‌اید. برای رزرو اولین نوبت روی دکمه بالا کلیک کنید.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Book Appointment Modal -->
+<div class="modal fade" id="bookAppointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-end">رزرو نوبت جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('book_appointment') }}" id="appointmentForm">
+                <div class="modal-body">
+                    <!-- Date Selection -->
+                    <div class="mb-3">
+                        <label for="appointment_date" class="form-label text-end">تاریخ نوبت *</label>
+                        <input type="date" class="form-control text-end" id="appointment_date" name="appointment_date" required>
+                        <div class="form-text text-end">لطفاً تاریخ مورد نظر خود را برای نوبت انتخاب کنید.</div>
+                    </div>
+                    
+                    <!-- Time Slot Selection -->
+                    <div class="mb-3">
+                        <label class="form-label text-end">انتخاب بازه زمانی *</label>
+                        <div class="row" id="timeSlotsContainer">
+                            <!-- Morning Slots -->
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-end">صبح</h6>
+                                <div class="row">
+                                    {% for hour in [9, 10, 11] %}
+                                    <div class="col-6 mb-2">
+                                        <div class="form-check text-end">
+                                            <input class="form-check-input time-slot" type="radio" 
+                                                   name="appointment_time" id="time_{{ hour }}_00" 
+                                                   value="{{ '%02d'|format(hour) }}:00">
+                                            <label class="form-check-label" for="time_{{ hour }}_00">
+                                                {{ hour }}:00 صبح
+                                            </label>
+                                        </div>
+                                        <div class="form-check text-end">
+                                            <input class="form-check-input time-slot" type="radio" 
+                                                   name="appointment_time" id="time_{{ hour }}_30" 
+                                                   value="{{ '%02d'|format(hour) }}:30">
+                                            <label class="form-check-label" for="time_{{ hour }}_30">
+                                                {{ hour }}:30 صبح
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <!-- Afternoon Slots -->
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-end">بعدازظهر</h6>
+                                <div class="row">
+                                    {% for hour in [12, 13, 14, 15, 16] %}
+                                    <div class="col-6 mb-2">
+                                        <div class="form-check text-end">
+                                            <input class="form-check-input time-slot" type="radio" 
+                                                   name="appointment_time" id="time_{{ hour }}_00" 
+                                                   value="{{ '%02d'|format(hour) }}:00">
+                                            <label class="form-check-label" for="time_{{ hour }}_00">
+                                                {% if hour == 12 %}
+                                                    ۱۲:۰۰ بعدازظهر
+                                                {% else %}
+                                                    {{ hour - 12 }}:۰۰ بعدازظهر
+                                                {% endif %}
+                                            </label>
+                                        </div>
+                                        <div class="form-check text-end">
+                                            <input class="form-check-input time-slot" type="radio" 
+                                                   name="appointment_time" id="time_{{ hour }}_30" 
+                                                   value="{{ '%02d'|format(hour) }}:30">
+                                            <label class="form-check-label" for="time_{{ hour }}_30">
+                                                {% if hour == 12 %}
+                                                    ۱۲:۳۰ بعدازظهر
+                                                {% else %}
+                                                    {{ hour - 12 }}:۳۰ بعدازظهر
+                                                {% endif %}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div id="timeSlotError" class="text-danger text-end" style="display: none;">
+                            لطفاً یک بازه زمانی انتخاب کنید
+                        </div>
+                        <div class="form-text text-end">یکی از بازه‌های زمانی موجود را انتخاب کنید.</div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="mb-3">
+                        <label for="notes" class="form-label text-end">یادداشت (اختیاری)</label>
+                        <textarea class="form-control text-end" id="notes" name="notes" rows="3" 
+                                  placeholder="هر گونه نگرانی خاص یا یادداشتی برای پزشک..."></textarea>
+                    </div>
+                    
+                    <!-- Selected Appointment Summary -->
+                    <div class="alert alert-info text-end" id="appointmentSummary" style="display: none;">
+                        <h6 class="mb-2"><i class="fas fa-calendar-check"></i> خلاصه نوبت</h6>
+                        <p class="mb-1" id="selectedDate"></p>
+                        <p class="mb-1" id="selectedTime"></p>
+                        <p class="mb-0 text-muted"><small>برای تأیید روی "رزرو نوبت" کلیک کنید</small></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary" id="bookButton">رزرو نوبت</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Set minimum date to today
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        // Format date as YYYY-MM-DD
+        const formatDate = (date) => {
+            return date.toISOString().split('T')[0];
+        };
+        
+        document.getElementById('appointment_date').min = formatDate(tomorrow);
+        document.getElementById('appointment_date').value = formatDate(tomorrow);
+        
+        // Update appointment summary when date or time changes
+        const updateAppointmentSummary = () => {
+            const dateInput = document.getElementById('appointment_date');
+            const timeSlot = document.querySelector('input[name="appointment_time"]:checked');
+            const summaryDiv = document.getElementById('appointmentSummary');
+            const selectedDate = document.getElementById('selectedDate');
+            const selectedTime = document.getElementById('selectedTime');
+            
+            if (dateInput.value && timeSlot) {
+                const date = new Date(dateInput.value);
+                const dayNames = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+                const monthNames = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 
+                                   'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+                
+                // Convert Gregorian to Persian date (simplified)
+                const persianDate = new Intl.DateTimeFormat('fa-IR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'long'
+                }).format(date);
+                
+                selectedDate.textContent = `تاریخ: ${persianDate}`;
+                
+                // Format time for display
+                let [hours, minutes] = timeSlot.value.split(':').map(Number);
+                let timeLabel = '';
+                
+                if (hours >= 0 && hours < 12) {
+                    timeLabel = 'صبح';
+                } else {
+                    timeLabel = 'بعدازظهر';
+                    if (hours > 12) hours -= 12;
+                }
+                if (hours === 0) hours = 12;
+                
+                // Convert to Persian numbers
+                const persianNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+                const toPersianNum = (num) => {
+                    return num.toString().replace(/\d/g, d => persianNumbers[d]);
+                };
+                
+                selectedTime.textContent = `ساعت: ${toPersianNum(hours)}:${toPersianNum(minutes.toString().padStart(2, '0'))} ${timeLabel}`;
+                summaryDiv.style.display = 'block';
+            } else {
+                summaryDiv.style.display = 'none';
+            }
+        };
+        
+        // Event listeners
+        document.getElementById('appointment_date').addEventListener('change', updateAppointmentSummary);
+        document.querySelectorAll('.time-slot').forEach(radio => {
+            radio.addEventListener('change', updateAppointmentSummary);
+        });
+        
+        // Form validation
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            const dateInput = document.getElementById('appointment_date');
+            const timeSlot = document.querySelector('input[name="appointment_time"]:checked');
+            const errorDiv = document.getElementById('timeSlotError');
+            
+            if (!timeSlot) {
+                e.preventDefault();
+                errorDiv.style.display = 'block';
+                return false;
+            } else {
+                errorDiv.style.display = 'none';
+            }
+            
+            // Combine date and time for submission
+            const dateTimeValue = `${dateInput.value}T${timeSlot.value}`;
+            
+            // Create hidden input for the combined datetime
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'appointment_datetime';
+            hiddenInput.value = dateTimeValue;
+            this.appendChild(hiddenInput);
+            
+            // Disable button to prevent double submission
+            const bookButton = document.getElementById('bookButton');
+            bookButton.disabled = true;
+            bookButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال رزرو...';
+        });
+        
+        // Initialize summary on page load if date is already set
+        updateAppointmentSummary();
+    });
+</script>
+
+<style>
+.time-slot {
+    cursor: pointer;
+}
+
+.form-check {
+    margin-bottom: 5px;
+}
+
+.form-check-label {
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.form-check-label:hover {
+    background-color: #f8f9fa;
+}
+
+.form-check-input:checked + .form-check-label {
+    background-color: #e7f3ff;
+    font-weight: bold;
+}
+.modal-header .btn-close {
+    margin-right: auto;
+    margin-left: 0;
+}
+.modal-header{
+    padding:3rem;
+.time-slot-container .form-check-input {
+    margin-left: 1em !important;
+    margin-right: -2.5em !important;
+}
+
+#timeSlotsContainer h6 {
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+#appointmentSummary {
+    background-color: #f0f9ff;
+    border-right: 4px solid #0d6efd;
+}
+
+/* RTL adjustments for form check */
+.form-check {
+    padding-right: 1.5em;
+    padding-left: 0;
+}
+
+.form-check-input {
+    float: right;
+    margin-right: -1.5em;
+    margin-left: -1;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <!-- <nav aria-label="breadcrumb" dir="ltr">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% if session.user_role == 'doctor' %}{{ url_for('doctor_dashboard') }}{% else %}{{ url_for('patient_dashboard') }}{% endif %}">
+                        داشبورد
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% if session.user_role == 'doctor' %}{{ url_for('doctor_view_patient_documents', patient_id=document.user.id) }}{% else %}{{ url_for('patient_medical_documents') }}{% endif %}">
+                        {% if session.user_role == 'doctor' %}
+                            اسناد {{ document.user.name }}
+                        {% else %}
+                            اسناد من
+                        {% endif %}
+                    </a>
+                </li>
+                <li class="breadcrumb-item active">نتایج OCR</li>
+            </ol>
+        </nav> -->
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-end"><i class="fas fa-file-alt"></i> نتایج OCR</h2>
+            <a href="{% if session.user_role == 'doctor' %}{{ url_for('doctor_view_patient_documents', patient_id=document.user.id) }}{% else %}{{ url_for('patient_medical_documents') }}{% endif %}" 
+               class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> بازگشت به اسناد
+            </a>
+        </div>
+
+        <!-- Document Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0 text-end">اطلاعات سند</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-end">
+                    <div class="col-md-6">
+                        <p><strong>نام فایل:</strong> {{ document.filename }}</p>
+                        <p><strong>نوع:</strong> 
+                            <span class="badge bg-{{ 
+                                'danger' if document.document_type == 'heart' 
+                                else 'warning' if document.document_type == 'neurological'
+                                else 'info' if document.document_type == 'eye'
+                                else 'success' if document.document_type == 'labtest'
+                                else 'primary' if document.document_type == 'drug'
+                                else 'secondary' 
+                            }}">
+                                {% if document.document_type == 'heart' %}
+                                    قلبی
+                                {% elif document.document_type == 'neurological' %}
+                                    عصبی
+                                {% elif document.document_type == 'eye' %}
+                                    چشم
+                                {% elif document.document_type == 'labtest' %}
+                                    آزمایشگاه
+                                {% elif document.document_type == 'drug' %}
+                                    داروها
+                                {% elif document.document_type == 'insulin' %}
+                                    انسولین
+                                {% else %}
+                                    {{ document.document_type|title }}
+                                {% endif %}
+                            </span>
+                        </p>
+                        <p><strong>تاریخ آپلود:</strong> {{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>وضعیت OCR:</strong> 
+                            {% if document.ocr_processed %}
+                                <span class="badge bg-success">پردازش شده</span>
+                            {% else %}
+                                <span class="badge bg-warning">پردازش نشده</span>
+                            {% endif %}
+                        </p>
+                        {% if document.ocr_processed %}
+                            <p><strong>تاریخ OCR:</strong> {{ document.ocr_processed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p><strong>زبان:</strong> 
+                                {% if document.ocr_language == 'fas+ara' %}
+                                    فارسی/عربی
+                                {% else %}
+                                    انگلیسی
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Image and Text Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end">سند اصلی</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                             class="img-fluid" 
+                             alt="{{ document.filename }}"
+                             style="max-height: 500px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Statistics -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0 text-end">آمار متن</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if document.ocr_text and text_stats %}
+                            <div class="row text-center mb-4">
+                                <div class="col-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h3 class="text-primary">{{ text_stats.word_count }}</h3>
+                                            <p class="mb-0">کلمه</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h3 class="text-primary">{{ text_stats.character_count }}</h3>
+                                            <p class="mb-0">کاراکتر</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h3 class="text-primary">{{ text_stats.line_count }}</h3>
+                                            <p class="mb-0">خط</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info text-end">
+                                <h6><i class="fas fa-info-circle"></i> زبان شناسایی شده</h6>
+                                <p class="mb-0">
+                                    {% if text_stats.language == 'fas+ara' %}
+                                        فارسی/عربی
+                                    {% else %}
+                                        انگلیسی
+                                    {% endif %}
+                                </p>
+                            </div>
+                        {% elif document.ocr_text %}
+                            <div class="alert alert-success text-end">
+                                <h6><i class="fas fa-check-circle"></i> OCR پردازش شده</h6>
+                                <p class="mb-0">متن با موفقیت استخراج شده است.</p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning text-end">
+                                <h6><i class="fas fa-exclamation-triangle"></i> هیچ داده‌ای از OCR وجود ندارد</h6>
+                                <p class="mb-0">برای استخراج متن، سند را پردازش کنید.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full OCR Text -->
+        {% if document.ocr_text %}
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-end">متن استخراج شده</h5>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyToClipboard()">
+                        <i class="fas fa-copy"></i> کپی همه
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="downloadAsTxt()">
+                        <i class="fas fa-download"></i> دانلود
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="ocrTextContent" class="ocr-text-container text-end" dir="auto">
+                    {{ document.ocr_text }}
+                </div>
+                <textarea id="ocrTextHidden" style="display: none;">{{ document.ocr_text }}</textarea>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- OCR Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 text-end">عملیات OCR</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <!-- Always use POST form for OCR processing -->
+                        <form method="POST" action="{{ url_for('process_document_ocr', document_id=document.id) }}">
+                            {% if not document.ocr_processed %}
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search"></i> پردازش OCR
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-sync"></i> پردازش مجدد OCR
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('download_medical_document', document_id=document.id) }}" 
+                           class="btn btn-outline-success w-100">
+                            <i class="fas fa-download"></i> دانلود سند
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('view_medical_document', document_id=document.id) }}" 
+                           class="btn btn-outline-info w-100" target="_blank">
+                            <i class="fas fa-expand"></i> مشاهده اصلی
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.ocr-text-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    font-family: 'Courier New', monospace;
+    line-height: 1.6;
+    font-size: 14px;
+    text-align: right;
+    direction: rtl;
+}
+
+.ocr-text-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.ocr-text-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.ocr-text-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.ocr-text-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* RTL support for text direction */
+[dir="rtl"] .ocr-text-container {
+    text-align: right;
+}
+
+[dir="ltr"] .ocr-text-container {
+    text-align: left;
+}
+</style>
+
+<script>
+function copyToClipboard() {
+    const textArea = document.getElementById('ocrTextHidden');
+    textArea.style.display = 'block';
+    textArea.select();
+    textArea.setSelectionRange(0, 99999);
+    
+    try {
+        const successful = document.execCommand('copy');
+        const msg = successful ? 'متن در کلیپ‌بورد کپی شد!' : 'کپی متن ناموفق بود';
+        alert(msg);
+    } catch (err) {
+        console.error('Copy failed:', err);
+        alert('کپی متن ناموفق بود');
+    }
+    
+    textArea.style.display = 'none';
+}
+
+function downloadAsTxt() {
+    const text = document.getElementById('ocrTextHidden').value;
+    const filename = "{{ document.filename.split('.')[0] }}_ocr.txt";
+    
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

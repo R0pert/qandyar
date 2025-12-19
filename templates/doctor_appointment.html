@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="text-end"><i class="fas fa-calendar-alt"></i> مدیریت نوبت‌ها</h2>
+        <p class="text-muted text-end">مدیریت تمام نوبت‌های بیماران</p>
+
+        {% if appointments %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0 text-end">تمامی نوبت‌ها</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0 text-end">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>بیمار</th>
+                                    <th>تاریخ و ساعت</th>
+                                    <th>وضعیت</th>
+                                    <th>یادداشت</th>
+                                    <th>تاریخ ایجاد</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ appointment.user.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ appointment.user.phone }}</small>
+                                    </td>
+                                    <td>{{ appointment.appointment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 
+                                            'warning' if appointment.status == 'pending' 
+                                            else 'success' if appointment.status == 'confirmed' 
+                                            else 'danger' if appointment.status == 'cancelled'
+                                            else 'info' 
+                                        }}">
+                                            {% if appointment.status == 'pending' %}
+                                                در انتظار
+                                            {% elif appointment.status == 'confirmed' %}
+                                                تایید شده
+                                            {% elif appointment.status == 'cancelled' %}
+                                                لغو شده
+                                            {% elif appointment.status == 'completed' %}
+                                                تکمیل شده
+                                            {% else %}
+                                                {{ appointment.status|title }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ appointment.notes or '-' }}</td>
+                                    <td>{{ appointment.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" dir="ltr">
+                                            <button type="button" class="btn btn-outline-primary dropdown-toggle" 
+                                                    data-bs-toggle="dropdown">
+                                                عملیات
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <form method="POST" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}" class="d-inline">
+                                                        <input type="hidden" name="status" value="confirmed">
+                                                        <button type="submit" class="dropdown-item text-success">
+                                                            <i class="fas fa-check"></i> تایید
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                <li>
+                                                    <form method="POST" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}" class="d-inline">
+                                                        <input type="hidden" name="status" value="cancelled">
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <i class="fas fa-times"></i> لغو
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                <li>
+                                                    <form method="POST" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}" class="d-inline">
+                                                        <input type="hidden" name="status" value="completed">
+                                                        <button type="submit" class="dropdown-item text-info">
+                                                            <i class="fas fa-flag-checkered"></i> تکمیل
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info text-end">
+                <h5>نوبتی یافت نشد</h5>
+                <p>هنوز هیچ نوبتی برنامه‌ریزی نشده است.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
